@@ -1,0 +1,47 @@
+<ion-content class="auth-page" fullscreen="true">
+  <div class="auth-wrap">
+    <section class="auth-panel">
+      <ion-icon name="lock-closed-outline" color="primary" size="large"></ion-icon>
+      <h1>Sign in to MLE Home</h1>
+      <p>Use your parent, child, or tutor account to continue.</p>
+
+      <form class="auth-form" (ngSubmit)="submit()">
+        <ion-item>
+          <ion-input
+            label="Email"
+            labelPlacement="stacked"
+            type="email"
+            name="email"
+            autocomplete="email"
+            required="true"
+            [(ngModel)]="email"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Password"
+            labelPlacement="stacked"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required="true"
+            [(ngModel)]="password"
+          ></ion-input>
+        </ion-item>
+
+        <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+
+        <ion-button type="submit" expand="block" [disabled]="isSubmitting">
+          <ion-spinner name="crescent" *ngIf="isSubmitting"></ion-spinner>
+          <span *ngIf="!isSubmitting">Sign in</span>
+        </ion-button>
+      </form>
+
+      <p class="auth-link">
+        Need an account?
+        <a routerLink="/signup" [queryParams]="childLink ? { role: 'child', childLink: childLink } : null">Create one</a>
+      </p>
+    </section>
+  </div>
+</ion-content>

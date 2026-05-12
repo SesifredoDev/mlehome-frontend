@@ -1,0 +1,47 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-title>Reports</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <main class="desktop-constrain page-padding with-header">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Guardian education diary</ion-card-title>
+        <ion-card-subtitle>Full evidence report for council or guardian export.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" (click)="generateEducationDiary()" [disabled]="isGenerating">
+          <ion-icon name="reader-outline" slot="start"></ion-icon>
+          Generate diary report
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Tutor statistics</ion-card-title>
+        <ion-card-subtitle>Stats-only summary for linked tutors and centres.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" color="secondary" (click)="generateTutorStats()" [disabled]="isGenerating">
+          <ion-icon name="bar-chart-outline" slot="start"></ion-icon>
+          Generate tutor stats
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="reportTitle">
+      <ion-card-header>
+        <ion-card-title>{{ reportTitle }}</ion-card-title>
+        <ion-card-subtitle>{{ reportSubtitle }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <pre class="report-preview">{{ reportPreview }}</pre>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+  </main>
+</ion-content>

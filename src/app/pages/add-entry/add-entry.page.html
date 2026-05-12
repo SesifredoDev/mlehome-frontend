@@ -1,0 +1,93 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backHref()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Log activity</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <main class="desktop-constrain page-padding with-header">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Activity evidence</ion-card-title>
+        <ion-card-subtitle>Logging for {{ currentLearnerName() }}.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <form class="entry-form" (ngSubmit)="save()">
+          <ion-item>
+            <ion-input
+              label="Title"
+              labelPlacement="stacked"
+              name="title"
+              required="true"
+              [(ngModel)]="title"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-select label="Subject" labelPlacement="stacked" name="subject" [(ngModel)]="subject">
+              <ion-select-option *ngFor="let option of subjects" [value]="option.value">
+                {{ option.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Duration minutes"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="numeric"
+              name="duration"
+              min="1"
+              [(ngModel)]="durationMinutes"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="When"
+              labelPlacement="stacked"
+              type="datetime-local"
+              name="occurredAt"
+              [(ngModel)]="occurredAtLocal"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Location"
+              labelPlacement="stacked"
+              name="location"
+              [(ngModel)]="location"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Description"
+              labelPlacement="stacked"
+              name="description"
+              rows="5"
+              [(ngModel)]="description"
+            ></ion-textarea>
+          </ion-item>
+
+          <ion-item lines="none">
+            <ion-checkbox name="shareWithTutor" [(ngModel)]="shareWithTutor"></ion-checkbox>
+            <ion-label class="ion-margin-start">Share statistics with linked tutors</ion-label>
+          </ion-item>
+
+          <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+
+          <ion-button type="submit" expand="block" [disabled]="isSaving">
+            <ion-icon name="save-outline" slot="start"></ion-icon>
+            <span>{{ isSaving ? "Saving" : "Save activity" }}</span>
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>

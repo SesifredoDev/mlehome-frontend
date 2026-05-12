@@ -1,0 +1,33 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="home" routerLink="/app/home" *ngIf="!isTutor()">
+      <ion-icon name="home-outline"></ion-icon>
+      <ion-label>Home</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="tutor" routerLink="/app/tutor" *ngIf="isTutor()">
+      <ion-icon name="people-outline"></ion-icon>
+      <ion-label>Students</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="diary" routerLink="/app/diary">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <ion-label>Diary</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="stats" routerLink="/app/stats">
+      <ion-icon name="stats-chart-outline"></ion-icon>
+      <ion-label>Stats</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="invoices" routerLink="/app/invoices" *ngIf="isTutor()">
+      <ion-icon name="wallet-outline"></ion-icon>
+      <ion-label>Invoices</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="settings" routerLink="/app/settings">
+      <ion-icon name="settings-outline"></ion-icon>
+      <ion-label>Settings</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

@@ -1,0 +1,28 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-title>Invoices</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <main class="desktop-constrain page-padding with-header">
+    <ion-card *ngFor="let invoice of invoiceList">
+      <ion-card-header>
+        <div class="activity-title-row">
+          <div>
+            <ion-card-title>{{ invoice.invoiceNumber }}</ion-card-title>
+            <ion-card-subtitle>{{ invoice.studentName }} - {{ invoice.tutorName }}</ion-card-subtitle>
+          </div>
+          <ion-badge [color]="statusColor(invoice.status)">{{ invoice.status }}</ion-badge>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="invoice-line">
+          <span>Issued {{ invoice.issueDate | date: "d MMM yyyy" }}</span>
+          <strong>{{ invoice.total | currency: "GBP" : "symbol" : "1.0-0" }}</strong>
+        </div>
+        <ion-note>Due {{ invoice.dueDate | date: "d MMM yyyy" }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>

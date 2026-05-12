@@ -1,0 +1,32 @@
+:root {
+  --ion-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ion-color-primary: #1d4e89;
+  --ion-color-primary-rgb: 29, 78, 137;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #194578;
+  --ion-color-primary-tint: #346095;
+
+  --ion-color-secondary: #0f8b8d;
+  --ion-color-secondary-rgb: 15, 139, 141;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0d7a7c;
+  --ion-color-secondary-tint: #279799;
+
+  --ion-color-tertiary: #f2a541;
+  --ion-color-tertiary-rgb: 242, 165, 65;
+  --ion-color-tertiary-contrast: #172033;
+  --ion-color-tertiary-contrast-rgb: 23, 32, 51;
+  --ion-color-tertiary-shade: #d59139;
+  --ion-color-tertiary-tint: #f3ae54;
+
+  --ion-color-success: #2f855a;
+  --ion-color-warning: #c27803;
+  --ion-color-danger: #c2413b;
+  --ion-background-color: #f6f8fb;
+  --ion-text-color: #172033;
+  --ion-card-background: #ffffff;
+  --ion-border-color: #dce4ee;
+}
+

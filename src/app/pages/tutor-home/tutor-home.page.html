@@ -1,0 +1,112 @@
+<ion-content class="app-shell" fullscreen="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <header class="hero-header tutor">
+    <div class="hero-title-row">
+      <div>
+        <p class="eyebrow">Tutor dashboard</p>
+        <h1>{{ selectedStudent?.name || auth.account()?.displayName || "Tutor view" }}</h1>
+        <p>{{ selectedStudentDetail() }}</p>
+      </div>
+      <ion-button fill="clear" color="light" routerLink="/app/settings" aria-label="Settings">
+        <ion-icon name="settings-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="quick-stats">
+      <div class="stat-glass">
+        <span class="stat-label">Students</span>
+        <span class="stat-value">{{ students.length }}</span>
+      </div>
+      <div class="stat-glass">
+        <span class="stat-label">Logged</span>
+        <span class="stat-value">{{ selectedStats.totalHours }}h</span>
+      </div>
+      <div class="stat-glass">
+        <span class="stat-label">Tutor</span>
+        <span class="stat-value">{{ tutorHours() }}h</span>
+      </div>
+    </div>
+  </header>
+
+  <ion-button class="lifted-action" expand="block" (click)="startLogActivity()" [disabled]="!canLogSelectedStudent()">
+    <ion-icon name="camera-outline" slot="start"></ion-icon>
+    Log activity for selected student
+  </ion-button>
+
+  <main class="desktop-constrain page-padding">
+    <ion-card *ngIf="students.length > 0">
+      <ion-card-header>
+        <ion-card-title>Child</ion-card-title>
+        <ion-card-subtitle>Only children selected by the parent are available here.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-select
+            label="Select child"
+            labelPlacement="stacked"
+            interface="popover"
+            name="selectedStudentId"
+            [(ngModel)]="selectedStudentId"
+            (ionChange)="selectStudentById($any($event).detail.value)"
+          >
+            <ion-select-option *ngFor="let student of students" [value]="student.id">
+              {{ student.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <section class="section-heading">
+      <h2>Selected student</h2>
+      <ion-button fill="clear" size="small" (click)="openSelectedDiary()" [disabled]="!selectedStudent">
+        Diary
+      </ion-button>
+    </section>
+
+    <section class="metric-grid" *ngIf="selectedStudent">
+      <app-metric-card label="Learner" [value]="selectedStudent.name" [caption]="selectedStudentDetail()"></app-metric-card>
+      <app-metric-card label="Recorded hours" [value]="selectedStats.totalHours + 'h'" [caption]="selectedStats.entryCount + ' entries'"></app-metric-card>
+      <app-metric-card label="Tutor logging" [value]="canLogSelectedStudent() ? 'Allowed' : 'View only'" caption="Controlled by the tutor link"></app-metric-card>
+    </section>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Activate tutor invite</ion-card-title>
+        <ion-card-subtitle>Parents choose which children remain visible after the invite is active.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input
+            label="Tutor invite code"
+            labelPlacement="stacked"
+            name="linkCode"
+            [(ngModel)]="linkCode"
+          ></ion-input>
+        </ion-item>
+        <ion-button expand="block" (click)="activateStudentCode()">
+          <ion-icon name="link-outline" slot="start"></ion-icon>
+          Activate tutor invite
+        </ion-button>
+        <ion-note color="success" *ngIf="linkMessage">{{ linkMessage }}</ion-note>
+        <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="empty-card" *ngIf="students.length === 0">
+      <ion-card-content>
+        <strong>No linked students yet</strong>
+        <p class="muted">Ask a parent to create a student link from Settings, then activate it here.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <section class="metric-grid">
+      <app-metric-card label="Majority flag" value="Review" caption="Compare tutor hours with total logged activity"></app-metric-card>
+      <app-metric-card label="Selected entries" [value]="selectedStats.entryCount" caption="For the active student"></app-metric-card>
+      <app-metric-card label="Shared evidence" value="Stats only" caption="Guardian controls image export"></app-metric-card>
+    </section>
+  </main>
+</ion-content>

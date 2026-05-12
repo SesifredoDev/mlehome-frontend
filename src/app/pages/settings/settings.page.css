@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.tutor-access-heading {
+  --background: transparent;
+  margin-top: 10px;
+}
+
+.tutor-access-save {
+  margin: 8px 0 18px;
+}

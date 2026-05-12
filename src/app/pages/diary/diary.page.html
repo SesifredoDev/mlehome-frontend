@@ -1,0 +1,77 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-title>Diary</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/app/add" [disabled]="needsChildLink">
+        <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="desktop-constrain page-padding with-header">
+    <ion-searchbar
+      *ngIf="!needsChildLink"
+      placeholder="Search title, location, or description"
+      [(ngModel)]="searchTerm"
+    ></ion-searchbar>
+
+    <div class="filter-row" *ngIf="!needsChildLink">
+      <ion-chip [color]="selectedSubject === 'all' ? 'primary' : 'medium'" (click)="selectedSubject = 'all'">
+        <ion-icon name="filter-outline"></ion-icon>
+        <ion-label>All</ion-label>
+      </ion-chip>
+      <ion-chip
+        *ngFor="let subject of subjects"
+        [color]="selectedSubject === subject.value ? 'primary' : 'medium'"
+        (click)="selectedSubject = subject.value"
+      >
+        <ion-label>{{ subject.label }}</ion-label>
+      </ion-chip>
+    </div>
+
+    <app-activity-card
+      *ngFor="let entry of filteredEntries()"
+      [entry]="entry"
+      (entrySelected)="openEntry($event)"
+    ></app-activity-card>
+
+    <ion-card class="empty-card" *ngIf="needsChildLink">
+      <ion-card-content>
+        <strong>No child account linked yet</strong>
+        <p class="muted">Link a child account from Settings before viewing diary entries.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="empty-card" *ngIf="!needsChildLink && filteredEntries().length === 0">
+      <ion-card-content>
+        <strong>{{ entries.length === 0 ? "No diary entries yet" : "No matching diary entries" }}</strong>
+        <p class="muted">
+          {{ entries.length === 0 ? "Backend entries will appear here after you save an activity." : "Try clearing the search or choose another subject." }}
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+
+    <ion-card *ngIf="selectedEntry()" class="activity-card">
+      <ion-card-header>
+        <ion-card-title>{{ selectedEntry()?.title }}</ion-card-title>
+        <ion-card-subtitle>Selected evidence record</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ selectedEntry()?.description || "No description recorded." }}</p>
+        <div class="chip-row">
+          <ion-chip *ngFor="let evidence of selectedEntry()?.evidence">
+            <ion-label>{{ evidence.description || evidence.evidenceId }}</ion-label>
+          </ion-chip>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>

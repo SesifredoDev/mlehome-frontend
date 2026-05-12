@@ -1,0 +1,49 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-title>Stats</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="desktop-constrain page-padding with-header">
+    <ion-card class="empty-card" *ngIf="needsChildLink">
+      <ion-card-content>
+        <strong>No child account linked yet</strong>
+        <p class="muted">Link a child account from Settings before viewing stats.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <section class="metric-grid" *ngIf="!needsChildLink">
+      <app-metric-card label="Recorded hours" [value]="stats.totalHours"></app-metric-card>
+      <app-metric-card label="Diary entries" [value]="stats.entryCount"></app-metric-card>
+      <app-metric-card label="Tutor hours" [value]="tutorHours() + 'h'"></app-metric-card>
+    </section>
+
+    <ion-card *ngIf="!needsChildLink">
+      <ion-card-header>
+        <ion-card-title>Subject balance</ion-card-title>
+        <ion-card-subtitle>Generated from guardian, child, and tutor logs.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content class="progress-row">
+        <div class="progress-line" *ngFor="let subject of stats.subjectBreakdown">
+          <div>
+            <strong>{{ subjectLabel(subject.subject) }}</strong>
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="progressWidth(subject.minutes)"></div>
+            </div>
+          </div>
+          <span>{{ subject.hours }}h</span>
+        </div>
+        <p class="muted" *ngIf="stats.subjectBreakdown.length === 0">
+          No backend activity has been logged for this learner yet.
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+  </main>
+</ion-content>

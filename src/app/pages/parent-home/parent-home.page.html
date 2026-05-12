@@ -1,0 +1,111 @@
+<ion-content class="app-shell" fullscreen="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <header class="hero-header">
+    <div class="hero-title-row">
+      <div>
+        <p class="eyebrow">Education diary</p>
+        <h1>{{ greeting() }}</h1>
+        <p *ngIf="primaryChild">
+          {{ primaryChild.name }}
+          <span *ngIf="primaryChild.keyStage || primaryChild.year">- {{ primaryChild.keyStage }} {{ primaryChild.year }}</span>
+        </p>
+        <p *ngIf="!primaryChild">
+          {{ isChildAccount() ? "No guardian link active yet" : "No child account linked yet" }}
+        </p>
+      </div>
+      <ion-button fill="clear" color="light" type="button" (click)="logout($event)" aria-label="Sign out">
+        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="quick-stats">
+      <div class="stat-glass">
+        <span class="stat-label">Hours</span>
+        <span class="stat-value">{{ stats.totalHours }}</span>
+      </div>
+      <div class="stat-glass">
+        <span class="stat-label">Entries</span>
+        <span class="stat-value">{{ stats.entryCount }}</span>
+      </div>
+      <div class="stat-glass">
+        <span class="stat-label">{{ isChildAccount() ? "Evidence" : "Tutor" }}</span>
+        <span class="stat-value">{{ isChildAccount() ? activityEvidenceStatus() : tutorHours() + "h" }}</span>
+      </div>
+    </div>
+  </header>
+
+  <ion-button class="lifted-action" expand="block" routerLink="/app/add" [disabled]="!primaryChild?.canLog">
+    <ion-icon name="camera-outline" slot="start"></ion-icon>
+    Log activity or evidence
+  </ion-button>
+
+  <div class="privacy-note">
+    <strong>{{ isChildAccount() ? "Guardian link:" : "Guardian controls:" }}</strong>
+    {{ isChildAccount() ? activityEvidenceMessage() : "image evidence can be marked report-only or description-only before export." }}
+  </div>
+
+  <main class="desktop-constrain page-padding">
+    <ng-container *ngIf="!isChildAccount(); else childAccountHome">
+      <section class="section-heading">
+        <h2>Linked learners</h2>
+        <ion-button fill="clear" size="small" routerLink="/app/settings">Manage</ion-button>
+      </section>
+
+      <div class="metric-grid">
+        <app-metric-card
+          *ngFor="let child of children"
+          [label]="child.name"
+          [value]="child.year"
+          [caption]="childCaption(child)"
+          (click)="selectChild(child)"
+        ></app-metric-card>
+      </div>
+
+      <ion-card class="empty-card" *ngIf="!isLoading && children.length === 0">
+        <ion-card-content>
+          <strong>No child account linked yet</strong>
+          <p class="muted">Generate a child link from Settings, then have the child account activate it.</p>
+          <ion-button fill="outline" routerLink="/app/settings">Manage child links</ion-button>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+
+    <ng-template #childAccountHome>
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ primaryChild?.name || "Guardian link required" }}</ion-card-title>
+          <ion-card-subtitle>{{ activityEvidenceStatus() }}</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="muted">{{ activityEvidenceMessage() }}</p>
+          <ion-button fill="outline" routerLink="/app/settings" *ngIf="!primaryChild">
+            Activate guardian link
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </ng-template>
+
+    <section class="section-heading recent-heading">
+      <h2>Recent activity</h2>
+      <ion-button fill="clear" size="small" routerLink="/app/diary">View all</ion-button>
+    </section>
+
+    <app-activity-card
+      *ngFor="let entry of recentEntries"
+      [entry]="entry"
+      (entrySelected)="openEntry($event)"
+    ></app-activity-card>
+
+    <ion-card class="empty-card" *ngIf="!isLoading && primaryChild && recentEntries.length === 0">
+      <ion-card-content>
+        <strong>No activity logged yet</strong>
+        <p class="muted">Use Log activity or evidence to create the first backend diary entry.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
+  </main>
+</ion-content>

@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.student-card {
+  cursor: pointer;
+}
+
+.selected-student {
+  border-color: var(--ion-color-primary);
+}
+
+.student-actions {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}

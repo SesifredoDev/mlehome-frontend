@@ -1,0 +1,240 @@
+<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-shell" fullscreen="true">
+  <main class="desktop-constrain page-padding with-header">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Account</ion-card-title>
+        <ion-card-subtitle>{{ auth.account()?.email }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item>
+            <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>{{ auth.account()?.displayName || "Unnamed account" }}</h3>
+              <p>{{ auth.account()?.role || "No role" }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+            <ion-label>
+              <h3>Privacy defaults</h3>
+              <p>Guardian reports include images only when explicitly allowed.</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>API connection</ion-card-title>
+        <ion-card-subtitle>Backend route used by this Ionic Angular app.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input
+            label="Base URL"
+            labelPlacement="stacked"
+            name="apiUrl"
+            [(ngModel)]="apiBaseUrl"
+          ></ion-input>
+        </ion-item>
+        <ion-button expand="block" fill="outline" (click)="saveApiUrl()">
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Save API URL
+        </ion-button>
+        <ion-button expand="block" fill="clear" (click)="checkApiHealth()">
+          <ion-icon name="pulse-outline" slot="start"></ion-icon>
+          Check backend
+        </ion-button>
+        <ion-note color="success" *ngIf="apiSaved">Saved for this browser.</ion-note>
+        <ion-note color="success" *ngIf="apiStatus">{{ apiStatus }}</ion-note>
+        <ion-note color="danger" *ngIf="apiError">{{ apiError }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="auth.account()?.role === 'parent'">
+      <ion-card-header>
+        <ion-card-title>Tutor invite</ion-card-title>
+        <ion-card-subtitle>Create an invite for a tutor and choose the child it starts with.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item *ngIf="activeChildLinks().length > 0">
+          <ion-select
+            label="Child"
+            labelPlacement="stacked"
+            name="selectedTutorChildLinkId"
+            interface="popover"
+            [(ngModel)]="selectedTutorChildLinkId"
+          >
+            <ion-select-option *ngFor="let child of activeChildLinks()" [value]="child._id">
+              {{ child.studentName || child.studentId }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-button expand="block" (click)="createLinkCode()" [disabled]="creatingLink || activeChildLinks().length === 0">
+          <ion-icon name="link-outline" slot="start"></ion-icon>
+          Create tutor invite
+        </ion-button>
+        <ion-note color="success" *ngIf="studentLinkCode">
+          Share code: <strong>{{ studentLinkCode }}</strong>
+        </ion-note>
+        <ion-note color="medium" *ngIf="activeChildLinks().length === 0">
+          Link and activate a child account before inviting tutors.
+        </ion-note>
+        <ion-note color="danger" *ngIf="linkError">{{ linkError }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="auth.account()?.role === 'parent'">
+      <ion-card-header>
+        <ion-card-title>Tutor access</ion-card-title>
+        <ion-card-subtitle>Select which linked children each tutor can see.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full" *ngIf="tutorAccess.length > 0; else noTutors">
+          <ng-container *ngFor="let tutor of tutorAccess">
+            <ion-item lines="none" class="tutor-access-heading">
+              <ion-icon name="people-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>{{ tutorDisplayName(tutor) }}</h3>
+                <p>{{ tutorChildSummary(tutor) }}</p>
+              </ion-label>
+            </ion-item>
+
+            <ion-item *ngFor="let child of activeChildLinks()">
+              <ion-checkbox
+                slot="start"
+                [checked]="tutorCanSeeChild(tutor, child)"
+                (ionChange)="setTutorChildSelection(tutor, child, $any($event).detail.checked)"
+              ></ion-checkbox>
+              <ion-label>
+                <h3>{{ child.studentName || child.studentId }}</h3>
+                <p>{{ child.keyStage || "No key stage" }} {{ child.year || "" }}</p>
+              </ion-label>
+            </ion-item>
+
+            <ion-button
+              class="tutor-access-save"
+              expand="block"
+              fill="outline"
+              (click)="saveTutorAccess(tutor)"
+              [disabled]="savingTutorId === tutor.tutorAccountId"
+            >
+              Save {{ tutorDisplayName(tutor) }}
+            </ion-button>
+          </ng-container>
+        </ion-list>
+
+        <ng-template #noTutors>
+          <ion-note color="medium">
+            Tutors appear here after they activate a tutor invite.
+          </ion-note>
+        </ng-template>
+
+        <ion-note color="success" *ngIf="tutorAccessMessage">{{ tutorAccessMessage }}</ion-note>
+        <ion-note color="danger" *ngIf="tutorAccessError">{{ tutorAccessError }}</ion-note>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="auth.account()?.role === 'parent'">
+      <ion-card-header>
+        <ion-card-title>Child account connection</ion-card-title>
+        <ion-card-subtitle>Generate a one-time child link. The child account controls learner details when it activates the link.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-checkbox name="childCanLog" [(ngModel)]="childCanLog"></ion-checkbox>
+          <ion-label class="ion-margin-start">Allow child to create diary entries</ion-label>
+        </ion-item>
+
+        <ion-button expand="block" (click)="createChildLinkCode()" [disabled]="creatingChildLink">
+          <ion-icon name="key-outline" slot="start"></ion-icon>
+          Generate child link
+        </ion-button>
+
+        <ion-note color="success" *ngIf="childLinkCode">
+          Child link: <strong>{{ childInviteLink() }}</strong>
+        </ion-note>
+        <ion-note color="danger" *ngIf="childLinkError">{{ childLinkError }}</ion-note>
+
+        <ion-list lines="full" *ngIf="childLinks.length > 0">
+          <ion-item *ngFor="let link of childLinks">
+            <ion-label>
+              <h3>{{ link.studentName || link.studentId || "Pending child link" }}</h3>
+              <p>{{ childLinkStatus(link) }}</p>
+            </ion-label>
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              *ngIf="link.status !== 'revoked'"
+              (click)="revokeChildLink(link)"
+            >
+              Revoke
+            </ion-button>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="auth.account()?.role === 'child'">
+      <ion-card-header>
+        <ion-card-title>Connect to parent</ion-card-title>
+        <ion-card-subtitle>Enter the child link from the parent account. This account controls the learner details.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input
+            label="Child link"
+            labelPlacement="stacked"
+            name="childActivationCode"
+            inputmode="url"
+            [(ngModel)]="childActivationCode"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Student ID" labelPlacement="stacked" name="studentId" [(ngModel)]="studentId"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Display name" labelPlacement="stacked" name="studentName" [(ngModel)]="studentName"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Key stage" labelPlacement="stacked" name="keyStage" [(ngModel)]="keyStage"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Year" labelPlacement="stacked" name="year" [(ngModel)]="year"></ion-input>
+        </ion-item>
+
+        <ion-button expand="block" (click)="activateChildLinkCode()" [disabled]="activatingChildLink">
+          <ion-icon name="link-outline" slot="start"></ion-icon>
+          Activate child link
+        </ion-button>
+
+        <ion-note color="success" *ngIf="childLinkMessage">{{ childLinkMessage }}</ion-note>
+        <ion-note color="danger" *ngIf="childLinkError">{{ childLinkError }}</ion-note>
+
+        <ion-list lines="full" *ngIf="childLinks.length > 0">
+          <ion-item *ngFor="let link of childLinks">
+            <ion-label>
+              <h3>{{ link.studentName || link.studentId || "Pending child link" }}</h3>
+              <p>{{ childLinkStatus(link) }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" color="danger" fill="outline" (click)="logout()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Sign out
+    </ion-button>
+  </main>
+</ion-content>
