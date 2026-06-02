@@ -3,7 +3,7 @@
     <section class="auth-panel">
       <ion-icon name="person-add-outline" color="primary" size="large"></ion-icon>
       <h1>Create your MLE Home account</h1>
-      <p>Start with a role. Permissions can be expanded later by activating a student link.</p>
+      <p>Start as a parent or tutor. Parents can create child logins from settings.</p>
 
       <form class="auth-form" (ngSubmit)="submit()">
         <ion-segment [(ngModel)]="role" name="role">
@@ -12,9 +12,6 @@
           </ion-segment-button>
           <ion-segment-button value="tutor">
             <ion-label>Tutor</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="child">
-            <ion-label>Child</ion-label>
           </ion-segment-button>
         </ion-segment>
 
@@ -63,7 +60,7 @@
 
       <p class="auth-link">
         Already registered?
-        <a routerLink="/login" [queryParams]="childLink ? { childLink: childLink } : null">Sign in</a>
+        <a routerLink="/login">Sign in</a>
       </p>
     </section>
   </div>

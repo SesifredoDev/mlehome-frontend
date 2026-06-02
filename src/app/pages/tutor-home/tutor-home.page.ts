@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterModule } from "@angular/router";
 import { IonicModule, RefresherCustomEvent } from "@ionic/angular";
@@ -19,7 +19,7 @@ import { StudentContextService } from "../../services/student-context.service";
   templateUrl: "./tutor-home.page.html",
   styleUrl: "./tutor-home.page.css"
 })
-export class TutorHomePage implements OnInit {
+export class TutorHomePage {
   selectedStats: DiaryStats;
   selectedStudent: TutorStudent | null = null;
   selectedStudentId = "";
@@ -37,7 +37,7 @@ export class TutorHomePage implements OnInit {
     this.selectedStats = this.studentContext.emptyStats();
   }
 
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     void this.load();
   }
 
@@ -55,7 +55,11 @@ export class TutorHomePage implements OnInit {
       return "Select a linked student to view summary information.";
     }
 
-    return [this.selectedStudent.keyStage, this.selectedStudent.year].filter(Boolean).join(" - ") || "No year set";
+    return [
+      this.selectedStudent.age !== undefined ? `Age ${this.selectedStudent.age}` : "",
+      this.selectedStudent.keyStage,
+      this.selectedStudent.year
+    ].filter(Boolean).join(" - ") || "No year set";
   }
 
   canLogSelectedStudent(): boolean {
@@ -70,7 +74,8 @@ export class TutorHomePage implements OnInit {
       id: student.id,
       name: student.name,
       keyStage: student.keyStage || "",
-      year: student.year || ""
+      year: student.year || "",
+      age: student.age
     });
     void this.loadStatsForSelectedStudent();
   }
@@ -142,6 +147,7 @@ export class TutorHomePage implements OnInit {
         code: student.activatedAt ? `Active ${new Date(student.activatedAt).toLocaleDateString()}` : "Active",
         name: student.studentName || student.studentId,
         parentName: student.scopes.join(", "),
+        age: student.age,
         keyStage: student.keyStage,
         year: student.year,
         scopes: student.scopes,
@@ -159,7 +165,8 @@ export class TutorHomePage implements OnInit {
           id: nextSelectedStudent.id,
           name: nextSelectedStudent.name,
           keyStage: nextSelectedStudent.keyStage || "",
-          year: nextSelectedStudent.year || ""
+          year: nextSelectedStudent.year || "",
+          age: nextSelectedStudent.age
         });
         await this.loadStatsForSelectedStudent();
       } else {

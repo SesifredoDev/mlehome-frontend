@@ -6,14 +6,13 @@
   <header class="hero-header">
     <div class="hero-title-row">
       <div>
-        <p class="eyebrow">Education diary</p>
-        <h1>{{ greeting() }}</h1>
+        <p class="eyebrow">{{ isChildAccount() ? "Child home" : "Parent home" }}</p>
+        <h1>{{ isChildAccount() ? primaryChild?.name || "Child home" : greeting() }}</h1>
         <p *ngIf="primaryChild">
-          {{ primaryChild.name }}
-          <span *ngIf="primaryChild.keyStage || primaryChild.year">- {{ primaryChild.keyStage }} {{ primaryChild.year }}</span>
+          {{ isChildAccount() ? selectedChildDetail() : primaryChild.name + " - " + selectedChildDetail() }}
         </p>
         <p *ngIf="!primaryChild">
-          {{ isChildAccount() ? "No guardian link active yet" : "No child account linked yet" }}
+          {{ isChildAccount() ? "No child profile linked yet" : "No child record yet" }}
         </p>
       </div>
       <ion-button fill="clear" color="light" type="button" (click)="logout($event)" aria-label="Sign out">
@@ -23,8 +22,8 @@
 
     <div class="quick-stats">
       <div class="stat-glass">
-        <span class="stat-label">Hours</span>
-        <span class="stat-value">{{ stats.totalHours }}</span>
+        <span class="stat-label">{{ isChildAccount() ? "Hours" : "Children" }}</span>
+        <span class="stat-value">{{ isChildAccount() ? stats.totalHours : children.length }}</span>
       </div>
       <div class="stat-glass">
         <span class="stat-label">Entries</span>
@@ -37,55 +36,78 @@
     </div>
   </header>
 
-  <ion-button class="lifted-action" expand="block" routerLink="/app/add" [disabled]="!primaryChild?.canLog">
-    <ion-icon name="camera-outline" slot="start"></ion-icon>
-    Log activity or evidence
-  </ion-button>
-
-  <div class="privacy-note">
-    <strong>{{ isChildAccount() ? "Guardian link:" : "Guardian controls:" }}</strong>
-    {{ isChildAccount() ? activityEvidenceMessage() : "image evidence can be marked report-only or description-only before export." }}
-  </div>
+  <section class="home-action-strip desktop-constrain">
+    <ion-button routerLink="/app/add" [disabled]="!primaryChild?.canLog">
+      <ion-icon name="camera-outline" slot="start"></ion-icon>
+      Log activity
+    </ion-button>
+  </section>
 
   <main class="desktop-constrain page-padding">
     <ng-container *ngIf="!isChildAccount(); else childAccountHome">
-      <section class="section-heading">
-        <h2>Linked learners</h2>
-        <ion-button fill="clear" size="small" routerLink="/app/settings">Manage</ion-button>
-      </section>
+      <ion-card class="home-control-card" *ngIf="children.length > 0">
+        <ion-card-header>
+          <div class="home-card-header-row">
+            <div>
+              <ion-card-title>Current child</ion-card-title>
+              <ion-card-subtitle>{{ selectedChildDetail() }}</ion-card-subtitle>
+            </div>
+            <ion-button fill="clear" size="small" routerLink="/app/settings">Manage</ion-button>
+          </div>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-select
+              label="Select child"
+              labelPlacement="stacked"
+              interface="popover"
+              name="selectedChildId"
+              [(ngModel)]="selectedChildId"
+              (ionChange)="selectChildById($any($event).detail.value)"
+            >
+              <ion-select-option *ngFor="let child of children" [value]="child.id">
+                {{ child.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="home-status-line" *ngIf="primaryChild">
+            <span>{{ primaryChild.canLog ? "Child logging is enabled" : "Child account is view-only" }}</span>
+            <span>{{ tutorHours() }}h tutor logged</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
 
-      <div class="metric-grid">
-        <app-metric-card
-          *ngFor="let child of children"
-          [label]="child.name"
-          [value]="child.year"
-          [caption]="childCaption(child)"
-          (click)="selectChild(child)"
-        ></app-metric-card>
-      </div>
+      <section class="metric-grid home-metrics" *ngIf="primaryChild">
+        <app-metric-card label="Recorded hours" [value]="stats.totalHours + 'h'" [caption]="stats.entryCount + ' entries'"></app-metric-card>
+        <app-metric-card label="Tutor time" [value]="tutorHours() + 'h'" caption="Logged by linked tutors"></app-metric-card>
+        <app-metric-card label="Evidence" [value]="primaryChild.canLog ? 'Writable' : 'View only'" [caption]="childCaption(primaryChild)"></app-metric-card>
+      </section>
 
       <ion-card class="empty-card" *ngIf="!isLoading && children.length === 0">
         <ion-card-content>
-          <strong>No child account linked yet</strong>
-          <p class="muted">Generate a child link from Settings, then have the child account activate it.</p>
-          <ion-button fill="outline" routerLink="/app/settings">Manage child links</ion-button>
+          <strong>No child record yet</strong>
+          <p class="muted">Create a child record from Settings. Child login credentials are optional.</p>
+          <ion-button fill="outline" routerLink="/app/settings">Manage children</ion-button>
         </ion-card-content>
       </ion-card>
     </ng-container>
 
     <ng-template #childAccountHome>
-      <ion-card>
+      <ion-card class="home-control-card">
         <ion-card-header>
-          <ion-card-title>{{ primaryChild?.name || "Guardian link required" }}</ion-card-title>
+          <ion-card-title>{{ primaryChild ? "Child profile" : "No child profile" }}</ion-card-title>
           <ion-card-subtitle>{{ activityEvidenceStatus() }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
           <p class="muted">{{ activityEvidenceMessage() }}</p>
-          <ion-button fill="outline" routerLink="/app/settings" *ngIf="!primaryChild">
-            Activate guardian link
-          </ion-button>
         </ion-card-content>
       </ion-card>
+
+      <section class="metric-grid home-metrics" *ngIf="primaryChild">
+        <app-metric-card label="Recorded hours" [value]="stats.totalHours + 'h'" [caption]="stats.entryCount + ' entries'"></app-metric-card>
+        <app-metric-card label="Tutor time" [value]="tutorHours() + 'h'" caption="Logged by linked tutors"></app-metric-card>
+        <app-metric-card label="Evidence" [value]="activityEvidenceStatus()" caption="Set by parent"></app-metric-card>
+      </section>
     </ng-template>
 
     <section class="section-heading recent-heading">

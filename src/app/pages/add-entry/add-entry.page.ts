@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
@@ -18,7 +18,7 @@ import { StudentContextService } from "../../services/student-context.service";
   templateUrl: "./add-entry.page.html",
   styleUrl: "./add-entry.page.css"
 })
-export class AddEntryPage implements OnInit {
+export class AddEntryPage {
   readonly subjects = subjectOptions;
   title = "";
   subject: Subject = "maths";
@@ -38,7 +38,7 @@ export class AddEntryPage implements OnInit {
     private readonly router: Router
   ) {}
 
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     void this.loadChildPermissions();
   }
 

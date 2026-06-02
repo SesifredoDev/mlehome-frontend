@@ -2,11 +2,577 @@
   display: block;
 }
 
-.tutor-access-heading {
-  --background: transparent;
-  margin-top: 10px;
+.settings-shell {
+  --background: linear-gradient(180deg, #eaf4f3 0%, #f6f8fb 42%);
 }
 
-.tutor-access-save {
-  margin: 8px 0 18px;
+.settings-hero {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(242, 165, 65, 0.34), transparent 24%),
+    radial-gradient(circle at 88% 4%, rgba(15, 139, 141, 0.42), transparent 30%),
+    linear-gradient(135deg, #173f73 0%, #1d4e89 46%, #0f8b8d 100%);
+  color: #ffffff;
+  padding: calc(24px + var(--ion-safe-area-top, 0px)) 18px 72px;
+}
+
+.settings-hero-inner {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr auto;
+}
+
+.settings-hero-copy h1 {
+  font-size: clamp(1.65rem, 5vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-hero-copy p:not(.eyebrow) {
+  color: rgba(255, 255, 255, 0.82);
+  margin: 8px 0 0;
+  max-width: 560px;
+}
+
+.account-badge {
+  align-items: center;
+  align-self: start;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  display: flex;
+  font-size: 1.15rem;
+  font-weight: 800;
+  height: 58px;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  width: 58px;
+}
+
+.settings-stats {
+  display: grid;
+  gap: 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.settings-stat {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 13px;
+}
+
+.settings-stat span {
+  color: rgba(255, 255, 255, 0.72);
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.settings-stat strong {
+  color: #ffffff;
+  display: block;
+  font-size: 1.18rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-main {
+  display: grid;
+  gap: 16px;
+  margin-top: -54px;
+  position: relative;
+}
+
+.settings-card {
+  border: 1px solid rgba(220, 228, 238, 0.92);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(23, 32, 51, 0.09);
+  margin: 0;
+  overflow: hidden;
+}
+
+.settings-card ion-card-content {
+  padding: 18px;
+}
+
+.settings-section-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.settings-section-heading h2,
+.form-heading h3,
+.guardian-join-panel h3,
+.guardian-share-panel h3,
+.invite-panel h3,
+.tutor-card h3,
+.child-record h3 {
+  color: #172033;
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.settings-section-heading p,
+.form-heading p,
+.guardian-join-panel p,
+.guardian-share-panel p,
+.invite-panel p,
+.tutor-card p,
+.child-record p {
+  color: #627085;
+  margin: 4px 0 0;
+}
+
+.section-icon {
+  align-items: center;
+  background: #eef8f6;
+  border: 1px solid #c9e7e2;
+  border-radius: 14px;
+  color: #0f8b8d;
+  display: flex;
+  flex: 0 0 auto;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.section-icon ion-icon {
+  font-size: 1.35rem;
+}
+
+.account-rows {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-row {
+  background: #f8fbfd;
+  border: 1px solid #e6edf5;
+  border-radius: 14px;
+  padding: 13px;
+}
+
+.account-row span,
+.panel-label {
+  color: #627085;
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.account-row strong {
+  color: #172033;
+  display: block;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.logout-button {
+  margin: 16px 0 0;
+}
+
+.child-workspace {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(210px, 0.38fr) minmax(0, 1fr);
+}
+
+.child-workspace.without-profile-picker {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.guardian-join-panel,
+.guardian-share-panel,
+.profile-picker,
+.profile-form-panel,
+.invite-panel,
+.tutor-access-panel {
+  background: #f8fbfd;
+  border: 1px solid #e6edf5;
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.profile-option {
+  background: #ffffff;
+  border: 1px solid #e0e9f2;
+  border-radius: 14px;
+  color: #172033;
+  cursor: pointer;
+  display: block;
+  margin: 0 0 10px;
+  padding: 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.profile-option span,
+.profile-option em,
+.profile-option small {
+  display: block;
+}
+
+.profile-option span {
+  font-weight: 800;
+}
+
+.profile-option small {
+  color: #627085;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+
+.profile-option em {
+  color: #0f8b8d;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-top: 6px;
+  text-transform: uppercase;
+}
+
+.profile-option.is-selected {
+  background: #edf7ff;
+  border-color: #9fc7ec;
+  box-shadow: 0 0 0 2px rgba(29, 78, 137, 0.12);
+}
+
+.profile-option.new-profile {
+  border-style: dashed;
+  color: #1d4e89;
+}
+
+.form-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.form-grid,
+.login-fields,
+.invite-controls,
+.tutor-child-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.settings-card ion-item {
+  --background: #ffffff;
+  --border-color: transparent;
+  --border-radius: 14px;
+  border: 1px solid #e0e9f2;
+  border-radius: 14px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.settings-toggle-stack {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0;
+}
+
+.settings-toggle-stack ion-label h3 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  margin: 0 0 2px;
+}
+
+.settings-toggle-stack ion-label p {
+  color: #627085;
+  margin: 0;
+}
+
+.login-fields {
+  margin-top: 12px;
+}
+
+.guardian-join-panel {
+  background:
+    linear-gradient(135deg, rgba(242, 165, 65, 0.16), rgba(15, 139, 141, 0.1)),
+    #fffaf2;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.guardian-join-controls {
+  align-items: end;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.guardian-join-controls ion-button {
+  margin: 0;
+}
+
+.guardian-share-panel {
+  background: #ffffff;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.guardian-share-panel ion-button {
+  justify-self: start;
+  margin: 0;
+}
+
+.guardian-code {
+  background: linear-gradient(135deg, #173f73, #0f8b8d);
+}
+
+.guardian-access-panel {
+  background: #f8fbfd;
+  border: 1px solid #e6edf5;
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.guardian-access-heading,
+.guardian-access-row {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.guardian-access-heading h4 {
+  color: #172033;
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.guardian-access-heading p {
+  margin: 3px 0 0;
+}
+
+.guardian-access-row {
+  background: #ffffff;
+  border: 1px solid #e0e9f2;
+  border-radius: 14px;
+  padding: 11px;
+}
+
+.guardian-access-row strong,
+.guardian-access-row span,
+.guardian-access-row small {
+  display: block;
+}
+
+.guardian-access-row strong {
+  color: #172033;
+  font-weight: 800;
+}
+
+.guardian-access-row span {
+  color: #0f8b8d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+.guardian-access-row small {
+  color: #627085;
+  margin-top: 3px;
+}
+
+.guardian-access-row ion-button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.action-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.action-row ion-button {
+  margin: 0;
+}
+
+.feedback-stack {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.child-records {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.child-record {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e6edf5;
+  border-radius: 16px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 13px;
+}
+
+.child-record ion-button {
+  flex: 0 0 auto;
+}
+
+.invite-panel {
+  background:
+    linear-gradient(135deg, rgba(29, 78, 137, 0.08), rgba(15, 139, 141, 0.12)),
+    #f8fbfd;
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.invite-controls {
+  align-items: end;
+}
+
+.invite-controls ion-button {
+  margin: 0;
+}
+
+.share-code {
+  align-items: center;
+  background: #172033;
+  border-radius: 16px;
+  color: #ffffff;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 14px;
+}
+
+.share-code-value {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.share-code-value span {
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 700;
+}
+
+.share-code-value strong {
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.copy-code-button {
+  --border-radius: 999px;
+  --color: #ffffff;
+  margin: 0;
+}
+
+.tutor-access-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.empty-panel {
+  background: #ffffff;
+  border: 1px dashed #cfdbe8;
+  border-radius: 16px;
+  color: #627085;
+  padding: 16px;
+}
+
+.empty-panel.compact {
+  padding: 12px;
+}
+
+.tutor-card {
+  background: #ffffff;
+  border: 1px solid #e0e9f2;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.tutor-card-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tutor-card-heading ion-button {
+  margin: 0;
+}
+
+.child-view {
+  margin-top: 0;
+}
+
+@media (max-width: 720px) {
+  .settings-hero {
+    padding-bottom: 62px;
+  }
+
+  .settings-hero-inner,
+  .child-workspace,
+  .account-rows,
+  .guardian-join-controls,
+  .settings-toggle-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .account-badge {
+    display: none;
+  }
+
+  .settings-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-card ion-card-content {
+    padding: 15px;
+  }
+
+  .form-heading,
+  .child-record,
+  .guardian-access-heading,
+  .guardian-access-row,
+  .tutor-card-heading,
+  .share-code {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }

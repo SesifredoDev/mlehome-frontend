@@ -3,10 +3,12 @@ import { Injectable } from "@angular/core";
 
 import {
   ApiEnvelope,
+  ChildGuardianAccess,
   AuthTokenSet,
   ChildLink,
   DiaryEntry,
   DiaryStats,
+  GuardianLink,
   GuardianTutorAccess,
   LinkScope,
   PublicAccount,
@@ -18,7 +20,12 @@ export interface RegisterAccountRequest {
   email: string;
   password: string;
   displayName?: string;
-  role: "parent" | "child" | "tutor";
+  role: "parent" | "tutor" | "integration";
+}
+
+export interface ChildLoginCredentialsRequest {
+  email: string;
+  password: string;
 }
 
 export interface LoginRequest {
@@ -140,6 +147,7 @@ export class ApiService {
         Array<{
           studentId: string;
           studentName?: string;
+          age?: number;
           keyStage?: string;
           year?: string;
           guardianAccountId: string;
@@ -185,6 +193,47 @@ export class ApiService {
     );
   }
 
+  createGuardianLink(
+    accessToken: string,
+    payload: { childLinkId: string; expiresAt?: string }
+  ) {
+    return this.http.post<ApiEnvelope<GuardianLink>>(
+      `${this.baseUrl}/auth/guardian-links`,
+      payload,
+      {
+        headers: this.authHeaders(accessToken)
+      }
+    );
+  }
+
+  activateGuardianLink(accessToken: string, code: string) {
+    return this.http.post<ApiEnvelope<ChildLink>>(
+      `${this.baseUrl}/auth/guardian-links/activate`,
+      { code },
+      {
+        headers: this.authHeaders(accessToken)
+      }
+    );
+  }
+
+  listChildGuardians(accessToken: string, linkId: string) {
+    return this.http.get<ApiEnvelope<ChildGuardianAccess[]>>(
+      `${this.baseUrl}/auth/child-links/${linkId}/guardians`,
+      {
+        headers: this.authHeaders(accessToken)
+      }
+    );
+  }
+
+  removeChildGuardianAccess(accessToken: string, linkId: string, guardianAccountId: string) {
+    return this.http.delete<ApiEnvelope<ChildGuardianAccess[]>>(
+      `${this.baseUrl}/auth/child-links/${linkId}/guardians/${guardianAccountId}`,
+      {
+        headers: this.authHeaders(accessToken)
+      }
+    );
+  }
+
   listGuardianTutors(accessToken: string) {
     return this.http.get<ApiEnvelope<GuardianTutorAccess[]>>(`${this.baseUrl}/auth/guardian-tutors`, {
       headers: this.authHeaders(accessToken)
@@ -214,8 +263,12 @@ export class ApiService {
   createChildLink(
     accessToken: string,
     payload: {
+      studentName: string;
+      dateOfBirth?: string;
+      age?: number;
+      keyStage?: string;
       canLogEntries?: boolean;
-      expiresAt?: string;
+      loginCredentials?: ChildLoginCredentialsRequest;
     }
   ) {
     return this.http.post<ApiEnvelope<ChildLink>>(`${this.baseUrl}/auth/child-links`, payload, {
@@ -223,18 +276,21 @@ export class ApiService {
     });
   }
 
-  activateChildLink(
+  updateChildLink(
     accessToken: string,
+    linkId: string,
     payload: {
-      code: string;
-      studentId?: string;
       studentName: string;
+      dateOfBirth?: string;
+      age?: number;
       keyStage?: string;
-      year?: string;
+      canLogEntries?: boolean;
+      loginEnabled?: boolean;
+      loginCredentials?: ChildLoginCredentialsRequest;
     }
   ) {
-    return this.http.post<ApiEnvelope<ChildLink>>(
-      `${this.baseUrl}/auth/child-links/activate`,
+    return this.http.put<ApiEnvelope<ChildLink>>(
+      `${this.baseUrl}/auth/child-links/${linkId}`,
       payload,
       {
         headers: this.authHeaders(accessToken)

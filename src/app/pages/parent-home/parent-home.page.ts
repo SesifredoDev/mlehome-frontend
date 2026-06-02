@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import { Router, RouterModule } from "@angular/router";
 import { IonicModule, NavController, RefresherCustomEvent } from "@ionic/angular";
 import { firstValueFrom } from "rxjs";
@@ -15,13 +16,14 @@ import { StudentContextService } from "../../services/student-context.service";
 @Component({
   selector: "app-parent-home-page",
   standalone: true,
-  imports: [ActivityCardComponent, CommonModule, IonicModule, MetricCardComponent, RouterModule],
+  imports: [ActivityCardComponent, CommonModule, FormsModule, IonicModule, MetricCardComponent, RouterModule],
   templateUrl: "./parent-home.page.html",
   styleUrl: "./parent-home.page.css"
 })
-export class ParentHomePage implements OnInit {
+export class ParentHomePage {
   children: ChildProfile[] = [];
   primaryChild: ChildProfile | null = null;
+  selectedChildId = "";
   entries: DiaryEntry[] = [];
   stats: DiaryStats;
   isLoading = true;
@@ -37,6 +39,7 @@ export class ParentHomePage implements OnInit {
   ) {
     this.primaryChild = this.studentContext.currentProfile();
     this.children = this.primaryChild ? [this.primaryChild] : [];
+    this.selectedChildId = this.primaryChild?.id ?? "";
     this.stats = this.studentContext.emptyStats(this.primaryChild?.id ?? "");
   }
 
@@ -44,7 +47,7 @@ export class ParentHomePage implements OnInit {
     return this.entries.slice(0, 3);
   }
 
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     void this.load();
   }
 
@@ -55,7 +58,7 @@ export class ParentHomePage implements OnInit {
 
   greeting(): string {
     const name = this.auth.account()?.displayName || "home educator";
-    return `Good afternoon, ${name}`;
+    return `Welcome, ${name}`;
   }
 
   isChildAccount(): boolean {
@@ -76,14 +79,14 @@ export class ParentHomePage implements OnInit {
 
   activityEvidenceMessage(): string {
     if (!this.primaryChild) {
-      return "Connect this child account to a guardian link before viewing or logging diary activity.";
+      return "Ask your parent to create a child record with login enabled before viewing or logging diary activity.";
     }
 
     if (this.primaryChild.canLog) {
-      return "The guardian link allows this child account to log activity evidence.";
+      return "Your parent allows this child account to log activity evidence.";
     }
 
-    return "The guardian link is view-only. This child account can view diary activity but cannot log activity evidence.";
+    return "This child account is view-only. You can view diary activity but cannot log activity evidence.";
   }
 
   childCaption(child: ChildProfile): string {
@@ -91,16 +94,38 @@ export class ParentHomePage implements OnInit {
       return "Selected learner";
     }
 
-    return child.canLog ? "Child logging enabled" : "Awaiting child activation";
+    return child.canLog ? "Child logging enabled" : "View only";
+  }
+
+  selectedChildDetail(): string {
+    if (!this.primaryChild) {
+      return "Select a linked child to view diary activity.";
+    }
+
+    return [
+      this.primaryChild.age !== undefined ? `Age ${this.primaryChild.age}` : "",
+      this.primaryChild.keyStage,
+      this.primaryChild.year
+    ].filter(Boolean).join(" - ") || "No year set";
   }
 
   selectChild(child: ChildProfile): void {
+    this.selectedChildId = child.id;
+
     if (child.id === this.primaryChild?.id) {
       return;
     }
 
     this.studentContext.saveProfile(child);
     void this.load();
+  }
+
+  selectChildById(childId: string): void {
+    const child = this.children.find((candidate) => candidate.id === childId);
+
+    if (child) {
+      this.selectChild(child);
+    }
   }
 
   openEntry(entryId: string): void {
@@ -119,6 +144,7 @@ export class ParentHomePage implements OnInit {
     this.errorMessage = "";
     this.primaryChild = this.studentContext.currentProfile();
     this.children = this.primaryChild ? [this.primaryChild] : [];
+    this.selectedChildId = this.primaryChild?.id ?? "";
 
     try {
       await this.loadChildConnections();
@@ -168,10 +194,12 @@ export class ParentHomePage implements OnInit {
         this.studentContext.selectChildLink(activeLink);
         this.primaryChild = this.studentContext.profileFromChildLink(activeLink);
         this.children = [this.primaryChild];
+        this.selectedChildId = this.primaryChild.id;
       } else {
         this.studentContext.clearProfile();
         this.primaryChild = null;
         this.children = [];
+        this.selectedChildId = "";
       }
 
       return;
@@ -192,6 +220,7 @@ export class ParentHomePage implements OnInit {
 
     this.primaryChild = preferredChild ?? null;
     this.children = Array.from(deduped.values());
+    this.selectedChildId = this.primaryChild?.id ?? "";
 
     if (this.primaryChild?.canLog) {
       this.studentContext.saveProfile(this.primaryChild);

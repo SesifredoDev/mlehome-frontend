@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component } from "@angular/core";
 import { IonicModule, RefresherCustomEvent } from "@ionic/angular";
 import { firstValueFrom } from "rxjs";
 
@@ -17,7 +17,7 @@ import { StudentContextService } from "../../services/student-context.service";
   templateUrl: "./stats.page.html",
   styleUrl: "./stats.page.css"
 })
-export class StatsPage implements OnInit {
+export class StatsPage {
   stats: DiaryStats;
   errorMessage = "";
   needsChildLink = false;
@@ -30,7 +30,7 @@ export class StatsPage implements OnInit {
     this.stats = this.studentContext.emptyStats();
   }
 
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     void this.load();
   }
 

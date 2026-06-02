@@ -57,6 +57,7 @@ ion-tab-bar {
   font-weight: 750;
   line-height: 1.2;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-header p,
@@ -98,13 +99,47 @@ ion-tab-bar {
   color: #ffffff;
 }
 
-.lifted-action {
-  margin: -18px 18px 20px;
-}
-
 .page-padding {
   padding: var(--mle-page-edge) var(--mle-page-edge)
     calc(var(--mle-page-edge) + var(--mle-tab-bar-height) + var(--ion-safe-area-bottom, 0px));
+}
+
+.home-action-strip {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  margin: -18px 18px 6px;
+}
+
+.home-action-strip ion-button {
+  margin: 0;
+}
+
+.home-control-card {
+  border: 1px solid var(--ion-border-color);
+  border-radius: 8px;
+  margin: 0 0 14px;
+}
+
+.home-card-header-row {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.home-status-line {
+  color: #627085;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  gap: 8px 14px;
+  justify-content: space-between;
+  padding: 12px 0 0;
+}
+
+.home-metrics {
+  margin-bottom: 22px;
 }
 
 .section-heading {
@@ -122,8 +157,8 @@ ion-tab-bar {
 
 .metric-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
 
 .metric-card {

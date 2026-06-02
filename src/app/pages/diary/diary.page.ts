@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit } from "@angular/core";
+import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { RouterModule } from "@angular/router";
@@ -20,7 +20,7 @@ import { StudentContextService } from "../../services/student-context.service";
   templateUrl: "./diary.page.html",
   styleUrl: "./diary.page.css"
 })
-export class DiaryPage implements OnInit {
+export class DiaryPage {
   readonly subjects = subjectOptions;
   entries: DiaryEntry[] = [];
   selectedSubject: Subject | "all" = "all";
@@ -37,7 +37,7 @@ export class DiaryPage implements OnInit {
     private readonly router: Router
   ) {}
 
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     this.activeEntryId = this.route.snapshot.paramMap.get("entryId");
     void this.load();
   }

@@ -55,6 +55,8 @@ export interface GuardianTutorAccessChild {
   childLinkId: string;
   studentId: string;
   studentName?: string;
+  dateOfBirth?: string;
+  age?: number;
   keyStage?: string;
   year?: string;
   scopes: LinkScope[];
@@ -68,15 +70,41 @@ export interface GuardianTutorAccess {
   children: GuardianTutorAccessChild[];
 }
 
+export interface ChildGuardianAccess {
+  accountId: string;
+  displayName?: string;
+  email?: string;
+  isHeadGuardian: boolean;
+  joinedAt?: string;
+}
+
+export interface GuardianLink {
+  _id: string;
+  childLinkId: string;
+  headGuardianAccountId: string;
+  guardianAccountId?: string;
+  code: string;
+  status: "pending" | "active" | "revoked";
+  expiresAt?: string;
+  activatedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ChildLink {
   _id: string;
   studentId?: string;
   studentName?: string;
+  dateOfBirth?: string;
+  age?: number;
   keyStage?: string;
   year?: string;
   guardianAccountId: string;
+  guardianAccountIds?: string[];
+  isHeadGuardian?: boolean;
   childAccountId?: string;
-  code: string;
+  childLoginEnabled?: boolean;
+  code?: string;
   canLogEntries: boolean;
   status: "pending" | "active" | "revoked";
   expiresAt?: string;
@@ -140,6 +168,8 @@ export interface DiaryStats {
 export interface ChildProfile {
   id: string;
   name: string;
+  dateOfBirth?: string;
+  age?: number;
   keyStage: string;
   year: string;
   canLog: boolean;
@@ -150,6 +180,7 @@ export interface TutorStudent {
   code: string;
   name: string;
   parentName: string;
+  age?: number;
   keyStage?: string;
   year?: string;
   scopes: LinkScope[];
