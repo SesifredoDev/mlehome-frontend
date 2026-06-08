@@ -38,6 +38,7 @@ export interface CreateDiaryEntryRequest {
   occurredAt: string;
   durationMinutes: number;
   subject: Subject;
+  customSubject?: string;
   title: string;
   description?: string;
   location?: string;

@@ -2,15 +2,194 @@ import { ChildProfile, DiaryEntry, DiaryStats, Invoice, Subject, TutorStudent } 
 
 export const demoStudentId = "student-ellie-2026";
 
-export const subjectOptions: Array<{ value: Subject; label: string }> = [
-  { value: "maths", label: "Maths" },
-  { value: "english", label: "English" },
-  { value: "science", label: "Science" },
-  { value: "pe", label: "PE" },
-  { value: "art", label: "Art" },
-  { value: "humanities", label: "Humanities" },
-  { value: "life-skills", label: "Life skills" },
-  { value: "other", label: "Other" }
+export interface SubjectOption {
+  value: Subject;
+  label: string;
+  keywords: string[];
+}
+
+export const subjectOptions: SubjectOption[] = [
+  {
+    value: "maths",
+    label: "Maths",
+    keywords: [
+      "maths",
+      "mathematics",
+      "algebra",
+      "geometry",
+      "fraction",
+      "ratio",
+      "equation",
+      "angle",
+      "decimal",
+      "percentage",
+      "graph",
+      "coordinate",
+      "area",
+      "perimeter",
+      "probability"
+    ]
+  },
+  {
+    value: "english",
+    label: "English",
+    keywords: [
+      "english",
+      "reading",
+      "comprehension",
+      "spelling",
+      "grammar",
+      "punctuation",
+      "vocabulary",
+      "poem",
+      "poetry",
+      "novel",
+      "story",
+      "sentence",
+      "paragraph"
+    ]
+  },
+  {
+    value: "science",
+    label: "Science",
+    keywords: ["science", "experiment", "scientific enquiry", "lab", "laboratory"]
+  },
+  {
+    value: "physics",
+    label: "Physics",
+    keywords: [
+      "physics",
+      "phys",
+      "force",
+      "forces",
+      "motion",
+      "energy",
+      "electricity",
+      "magnetism",
+      "waves",
+      "light",
+      "sound",
+      "circuit",
+      "voltage",
+      "current"
+    ]
+  },
+  {
+    value: "chemistry",
+    label: "Chemistry",
+    keywords: [
+      "chemistry",
+      "chem",
+      "atom",
+      "atoms",
+      "element",
+      "compound",
+      "reaction",
+      "acid",
+      "alkali",
+      "molecule",
+      "periodic table",
+      "bonding"
+    ]
+  },
+  {
+    value: "biology",
+    label: "Biology",
+    keywords: [
+      "biology",
+      "bio",
+      "cell",
+      "cells",
+      "organism",
+      "ecosystem",
+      "photosynthesis",
+      "plant",
+      "plants",
+      "human body",
+      "digestion",
+      "respiration",
+      "genetics"
+    ]
+  },
+  {
+    value: "computing",
+    label: "Computing",
+    keywords: [
+      "computing",
+      "computer science",
+      "comp",
+      "coding",
+      "programming",
+      "algorithm",
+      "algorithms",
+      "python",
+      "javascript",
+      "scratch",
+      "html",
+      "css",
+      "data",
+      "database",
+      "network"
+    ]
+  },
+  {
+    value: "pe",
+    label: "PE",
+    keywords: [
+      "pe",
+      "physical education",
+      "exercise",
+      "fitness",
+      "sport",
+      "running",
+      "swimming",
+      "skating",
+      "football",
+      "dance",
+      "gymnastics"
+    ]
+  },
+  {
+    value: "art",
+    label: "Art",
+    keywords: ["art", "drawing", "painting", "sketch", "colour", "color", "sculpture", "artist", "design", "texture"]
+  },
+  {
+    value: "humanities",
+    label: "Humanities",
+    keywords: [
+      "history",
+      "geography",
+      "religion",
+      "religious",
+      "map",
+      "river",
+      "population",
+      "climate",
+      "romans",
+      "tudors",
+      "settlement",
+      "migration"
+    ]
+  },
+  {
+    value: "life-skills",
+    label: "Life skills",
+    keywords: [
+      "life skills",
+      "cooking",
+      "recipe",
+      "money",
+      "budgeting",
+      "shopping",
+      "safety",
+      "wellbeing",
+      "hygiene",
+      "travel",
+      "independent"
+    ]
+  },
+  { value: "other", label: "Other", keywords: [] }
 ];
 
 export const subjectLabels: Record<Subject, string> = Object.fromEntries(

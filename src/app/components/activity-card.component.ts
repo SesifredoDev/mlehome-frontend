@@ -45,6 +45,10 @@ export class ActivityCardComponent {
   @Output() entrySelected = new EventEmitter<string>();
 
   subjectLabel(): string {
+    if (this.entry.subject === "other" && this.entry.customSubject?.trim()) {
+      return this.entry.customSubject.trim();
+    }
+
     return subjectLabels[this.entry.subject] ?? this.entry.subject;
   }
 

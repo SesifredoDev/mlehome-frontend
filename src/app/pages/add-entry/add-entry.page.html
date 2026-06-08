@@ -16,6 +16,8 @@
       </ion-card-header>
       <ion-card-content>
         <form class="entry-form" (ngSubmit)="save()">
+          <ng-container *ngTemplateOutlet="evidenceStep"></ng-container>
+
           <ion-item>
             <ion-input
               label="Title"
@@ -27,11 +29,28 @@
           </ion-item>
 
           <ion-item>
-            <ion-select label="Subject" labelPlacement="stacked" name="subject" [(ngModel)]="subject">
+            <ion-select
+              label="Subject"
+              labelPlacement="stacked"
+              name="subject"
+              [(ngModel)]="subject"
+              (ionChange)="onSubjectChanged()"
+            >
               <ion-select-option *ngFor="let option of subjects" [value]="option.value">
                 {{ option.label }}
               </ion-select-option>
             </ion-select>
+          </ion-item>
+
+          <ion-item *ngIf="subject === 'other'">
+            <ion-input
+              label="Custom subject"
+              labelPlacement="stacked"
+              name="customSubject"
+              maxlength="80"
+              placeholder="e.g. Music, Drama, Photography"
+              [(ngModel)]="customSubject"
+            ></ion-input>
           </ion-item>
 
           <ion-item>
@@ -57,15 +76,6 @@
           </ion-item>
 
           <ion-item>
-            <ion-input
-              label="Location"
-              labelPlacement="stacked"
-              name="location"
-              [(ngModel)]="location"
-            ></ion-input>
-          </ion-item>
-
-          <ion-item>
             <ion-textarea
               label="Description"
               labelPlacement="stacked"
@@ -74,6 +84,220 @@
               [(ngModel)]="description"
             ></ion-textarea>
           </ion-item>
+
+          <ng-template #evidenceStep>
+          <section class="entry-input-panel" aria-label="Initial input type">
+            <div class="entry-input-heading">
+              <div>
+                <h3>Step 1: add evidence</h3>
+                <p>Choose images or scan a document before adding the activity details.</p>
+              </div>
+            </div>
+
+            <div class="input-type-toggle" role="group" aria-label="Evidence input type">
+              <button
+                type="button"
+                class="input-type-button"
+                [class.is-active]="initialInputType === 'images'"
+                (click)="selectInitialInputType('images')"
+              >
+                <ion-icon name="camera-outline"></ion-icon>
+                <span>Images</span>
+              </button>
+              <button
+                type="button"
+                class="input-type-button"
+                [class.is-active]="initialInputType === 'documents'"
+                (click)="selectInitialInputType('documents')"
+              >
+                <ion-icon name="document-text-outline"></ion-icon>
+                <span>Documents</span>
+              </button>
+            </div>
+
+            <div class="input-mode-panel" *ngIf="initialInputType === 'images'">
+              <input
+                #imageEvidenceInput
+                class="hidden-file-input"
+                type="file"
+                accept="image/*"
+                multiple="true"
+                (change)="onImageEvidenceSelected($event)"
+              />
+
+              <ion-button type="button" fill="outline" expand="block" (click)="imageEvidenceInput.click()">
+                <ion-icon name="camera-outline" slot="start"></ion-icon>
+                Select image evidence
+              </ion-button>
+
+              <p class="helper-copy">Image evidence is collected separately. OCR only runs for document scans.</p>
+
+              <div class="selected-file-list" *ngIf="imageEvidenceFiles.length">
+                <ion-chip *ngFor="let file of imageEvidenceFiles">
+                  <ion-label>{{ file.name }} · {{ formatFileSize(file.size) }}</ion-label>
+                </ion-chip>
+              </div>
+            </div>
+
+            <div class="input-mode-panel" *ngIf="initialInputType === 'documents'">
+              <input
+                #documentPageInput
+                class="hidden-file-input"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                multiple="true"
+                (change)="onDocumentPagesSelected($event)"
+              />
+
+              <div class="document-actions">
+                <ion-button type="button" fill="outline" (click)="documentPageInput.click()">
+                  <ion-icon name="camera-outline" slot="start"></ion-icon>
+                  Scan/add pages
+                </ion-button>
+                <ion-button
+                  type="button"
+                  fill="clear"
+                  color="medium"
+                  [disabled]="!documentPages.length || isProcessingDocument"
+                  (click)="clearDocumentPages()"
+                >
+                  Clear pages
+                </ion-button>
+              </div>
+
+              <p class="helper-copy">
+                Add one or more photographed pages. Repeat scan/add pages to build a multi-page document.
+              </p>
+
+              <div class="scanned-page-grid" *ngIf="documentPages.length">
+                <article class="scanned-page-card" *ngFor="let page of documentPages; let index = index">
+                  <img [src]="page.dataUrl" [alt]="page.fileName" />
+                  <div class="scanned-page-meta">
+                    <strong>Page {{ index + 1 }}</strong>
+                    <span>{{ page.fileName }}</span>
+                    <small *ngIf="page.ocrText">{{ page.ocrText.length }} OCR characters</small>
+                  </div>
+                  <ion-button
+                    type="button"
+                    fill="clear"
+                    color="danger"
+                    size="small"
+                    [disabled]="isProcessingDocument"
+                    (click)="removeDocumentPage(page.id)"
+                  >
+                    Remove
+                  </ion-button>
+                </article>
+              </div>
+
+              <ion-button
+                type="button"
+                expand="block"
+                [disabled]="!documentPages.length || isProcessingDocument"
+                (click)="processDocument()"
+              >
+                <ion-icon name="document-text-outline" slot="start"></ion-icon>
+                <span>{{ isProcessingDocument ? "Processing document" : "Compile PDF + OCR" }}</span>
+              </ion-button>
+
+              <ion-note color="medium" *ngIf="documentProcessingStatus">
+                {{ documentProcessingStatus }}
+              </ion-note>
+              <ion-note color="danger" *ngIf="documentErrorMessage">
+                {{ documentErrorMessage }}
+              </ion-note>
+
+              <div class="compiled-document" *ngIf="documentPdfFile && documentPdfUrl">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <span>{{ compiledDocumentLabel() }}</span>
+                <a [href]="documentPdfUrl" [download]="documentPdfFile.name">Open PDF</a>
+              </div>
+
+              <pre class="ocr-output" *ngIf="documentOcrText">{{ documentOcrText }}</pre>
+
+              <ion-button
+                type="button"
+                fill="outline"
+                expand="block"
+                [disabled]="!documentOcrText || isProcessingDocument || isSuggestingFromOcr"
+                (click)="suggestEntryFieldsFromOcr()"
+              >
+                <ion-icon name="sparkles-outline" slot="start"></ion-icon>
+                <span>
+                  {{
+                    isSuggestingFromOcr
+                      ? "Reading OCR"
+                      : entrySuggestion
+                        ? "Improve suggestions with local AI"
+                        : "Suggest form fields from OCR"
+                  }}
+                </span>
+              </ion-button>
+
+              <ion-note color="medium" *ngIf="entrySuggestionStatus">
+                {{ entrySuggestionStatus }}
+              </ion-note>
+              <ion-note color="danger" *ngIf="entrySuggestionErrorMessage">
+                {{ entrySuggestionErrorMessage }}
+              </ion-note>
+
+              <div class="entry-suggestion-panel" *ngIf="entrySuggestion">
+                <div class="entry-suggestion-heading">
+                  <div>
+                    <h4>Suggested form fields</h4>
+                    <p>Source: {{ entrySuggestionSourceLabel() }}. Review before applying.</p>
+                  </div>
+                </div>
+
+                <div class="entry-suggestion-grid">
+                  <div class="entry-suggestion-field" *ngIf="entrySuggestion.title">
+                    <strong>Title</strong>
+                    <span>{{ entrySuggestion.title }}</span>
+                    <small>Confidence {{ formatConfidence(entrySuggestion.confidence.title) }}</small>
+                  </div>
+
+                  <div class="entry-suggestion-field" *ngIf="entrySuggestion.subject">
+                    <strong>Subject</strong>
+                    <span>{{ suggestionSubjectDisplay(entrySuggestion) }}</span>
+                    <small>Confidence {{ formatConfidence(entrySuggestion.confidence.subject) }}</small>
+                  </div>
+
+                  <div class="entry-suggestion-field" *ngIf="entrySuggestion.durationMinutes">
+                    <strong>Duration</strong>
+                    <span>{{ entrySuggestion.durationMinutes }} minutes</span>
+                    <small>Confidence {{ formatConfidence(entrySuggestion.confidence.durationMinutes) }}</small>
+                  </div>
+
+                  <div class="entry-suggestion-field" *ngIf="entrySuggestion.occurredAtLocal">
+                    <strong>When</strong>
+                    <span>{{ entrySuggestion.occurredAtLocal }}</span>
+                    <small>Confidence {{ formatConfidence(entrySuggestion.confidence.occurredAtLocal) }}</small>
+                  </div>
+
+                  <div class="entry-suggestion-field is-wide" *ngIf="entrySuggestion.description">
+                    <strong>Description</strong>
+                    <span>{{ entrySuggestion.description }}</span>
+                    <small>Confidence {{ formatConfidence(entrySuggestion.confidence.description) }}</small>
+                  </div>
+                </div>
+
+                <div class="entry-suggestion-actions">
+                  <ion-button type="button" fill="outline" (click)="applyEntrySuggestion(false)">
+                    Fill blank fields
+                  </ion-button>
+                  <ion-button type="button" (click)="applyEntrySuggestion(true)">
+                    Apply suggestions
+                  </ion-button>
+                </div>
+
+                <ul class="entry-suggestion-notes" *ngIf="entrySuggestion.notes.length">
+                  <li *ngFor="let note of entrySuggestion.notes">{{ note }}</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          </ng-template>
 
           <ion-item lines="none">
             <ion-checkbox name="shareWithTutor" [(ngModel)]="shareWithTutor"></ion-checkbox>
