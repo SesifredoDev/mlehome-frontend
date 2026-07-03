@@ -86,6 +86,9 @@ export class AddEntryPage implements OnDestroy {
   errorMessage = "";
   private isDestroyed = false;
 
+  uploadProgress: { [fileName: string]: number } = {};
+  isUploadingEvidence = false;
+
   constructor(
     private readonly api: ApiService,
     private readonly auth: AuthService,
@@ -119,50 +122,56 @@ export class AddEntryPage implements OnDestroy {
     }
 
     const studentId = this.studentContext.currentStudentId();
-    const customSubject = this.normalizedCustomSubject();
-    const entrySubjectLabel = this.entrySubjectLabelForPayload();
-
     if (!studentId) {
       this.errorMessage =
-        this.auth.account()?.role === "tutor"
-          ? "Select a student from the tutor dashboard before logging work."
-          : "Link a child account from Settings before logging work.";
+          this.auth.account()?.role === "tutor"
+              ? "Select a student from the tutor dashboard before logging work."
+              : "Link a child account from Settings before logging work.";
       return;
     }
 
     this.isSaving = true;
+    this.refreshView();
 
     try {
+      // Phase 1: Upload files to the backend GridFS bucket
+      const evidenceIds = await this.uploadEvidenceFiles(studentId);
+
+      const customSubject = this.normalizedCustomSubject();
+      const entrySubjectLabel = this.entrySubjectLabelForPayload();
+
+      // Phase 2: Create the diary entry containing our new evidence references
       await this.auth.withAccessToken((token) =>
-        firstValueFrom(
-          this.api.createDiaryEntry(token, {
-            studentId,
-            title: this.title.trim(),
-            subject: this.subject,
-            customSubject: customSubject || undefined,
-            durationMinutes: Number(this.durationMinutes),
-            occurredAt: new Date(this.occurredAtLocal).toISOString(),
-            description: this.description || undefined,
-            tutorAccountId: this.auth.account()?.role === "tutor" ? this.auth.account()?._id : undefined,
-            evidence: [],
-            curriculumTags: [
-              {
-                keyStage: "KS3",
-                subject: entrySubjectLabel,
-                topic: this.title.trim(),
-                confidence: 0.6
-              }
-            ],
-            shareWithTutorIds: []
-          })
-        )
+          firstValueFrom(
+              this.api.createDiaryEntry(token, {
+                studentId,
+                title: this.title.trim(),
+                subject: this.subject,
+                customSubject: customSubject || undefined,
+                durationMinutes: Number(this.durationMinutes),
+                occurredAt: new Date(this.occurredAtLocal).toISOString(),
+                description: this.description || undefined,
+                tutorAccountId: this.auth.account()?.role === "tutor" ? this.auth.account()?._id : undefined,
+                evidence: evidenceIds.map(id => ({ evidenceId: id })), // Map string IDs back into your payload format
+                curriculumTags: [
+                  {
+                    keyStage: "KS3",
+                    subject: entrySubjectLabel,
+                    topic: this.title.trim(),
+                    confidence: 0.6
+                  }
+                ],
+                shareWithTutorIds: []
+              })
+          )
       );
 
       await this.router.navigateByUrl("/app/diary");
     } catch (error) {
-      this.errorMessage = this.auth.readError(error);
+      this.errorMessage = error instanceof Error ? error.message : this.auth.readError(error);
     } finally {
       this.isSaving = false;
+      this.refreshView();
     }
   }
 
@@ -680,5 +689,58 @@ export class AddEntryPage implements OnDestroy {
     const randomId = crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
 
     return `${Date.now()}-${randomId}`;
+  }
+
+
+  private async uploadEvidenceFiles(studentId: string): Promise<string[]> {
+    if (!this.imageEvidenceFiles.length) {
+      return [];
+    }
+
+    this.isUploadingEvidence = true;
+    this.uploadProgress = {};
+    const uploadedAssetIds: string[] = [];
+
+    try {
+      const uploadPromises = this.imageEvidenceFiles.map(async (file) => {
+        this.uploadProgress[file.name] = 0;
+
+        // 1. Create the evidence asset record on the backend
+        const uploadIntent = await this.auth.withAccessToken((token) =>
+            firstValueFrom(
+                this.api.createEvidenceUpload(token, {
+                  studentId,
+                  fileName: file.name,
+                  mimeType: file.type || 'image/jpeg',
+                  description: `Uploaded via journal entry: ${this.title.trim()}`
+                })
+            )
+        );
+
+        const { asset } = uploadIntent.data;
+
+        // 2. Stream the file to the backend GridFS endpoint
+        await this.auth.withAccessToken((token) =>
+          firstValueFrom(this.api.uploadEvidenceContent(token, asset._id, file))
+        );
+
+        // 3. Confirm successful upload back to our server
+        await this.auth.withAccessToken((token) =>
+            firstValueFrom(this.api.confirmEvidenceUpload(token, asset._id, file.size))
+        );
+
+        uploadedAssetIds.push(asset._id);
+      });
+
+      // Run parallel uploads
+      await Promise.all(uploadPromises);
+      return uploadedAssetIds;
+
+    } catch (error) {
+      throw new Error(`Evidence upload failed: ${error instanceof Error ? error.message : 'Unknown upload error'}`);
+    } finally {
+      this.isUploadingEvidence = false;
+      this.refreshView();
+    }
   }
 }

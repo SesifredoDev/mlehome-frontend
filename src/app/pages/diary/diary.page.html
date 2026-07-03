@@ -1,4 +1,4 @@
-<ion-header translucent="true">
+<ion-header >
   <ion-toolbar>
     <ion-title>Diary</ion-title>
     <ion-buttons slot="end">
@@ -9,7 +9,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="app-shell" fullscreen="true">
+<ion-content class="app-shell" >
   <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
@@ -59,19 +59,73 @@
 
     <ion-note color="danger" *ngIf="errorMessage">{{ errorMessage }}</ion-note>
 
-    <ion-card *ngIf="selectedEntry()" class="activity-card">
-      <ion-card-header>
-        <ion-card-title>{{ selectedEntry()?.title }}</ion-card-title>
-        <ion-card-subtitle>Selected evidence record</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <p>{{ selectedEntry()?.description || "No description recorded." }}</p>
-        <div class="chip-row">
-          <ion-chip *ngFor="let evidence of selectedEntry()?.evidence">
-            <ion-label>{{ evidence.description || evidence.evidenceId }}</ion-label>
-          </ion-chip>
-        </div>
-      </ion-card-content>
-    </ion-card>
+      <ion-card *ngIf="selectedEntry() as entry" class="preview-card">
+          <ion-card-header>
+              <ion-card-title>{{ entry.title }}</ion-card-title>
+              <ion-card-subtitle>
+                {{ entry.subject }} &middot; {{ entry.location || "No location recorded" }}
+              </ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+              <p class="entry-description">{{ entry.description || "No description recorded." }}</p>
+
+              <div class="preview-stats">
+                  <div class="preview-stat">
+                      <span class="preview-stat-label">Evidence</span>
+                      <strong>{{ entry.evidence?.length || 0 }}</strong>
+                  </div>
+                  <div class="preview-stat">
+                      <span class="preview-stat-label">Matched files</span>
+                      <strong>{{ selectedEvidenceCount() }}</strong>
+                  </div>
+              </div>
+
+              <hr class="divider" *ngIf="entry.evidence?.length" />
+
+              <div class="evidence-gallery" *ngIf="entry.evidence?.length">
+                  <div class="gallery-header">
+                      <h3 class="gallery-title">Attached evidence</h3>
+                      <p class="muted text-small">Preview the files linked to this entry.</p>
+                  </div>
+
+                  <div *ngIf="isLoadingEvidence" class="gallery-spinner">
+                      <ion-spinner name="crescent"></ion-spinner>
+                      <p class="muted text-small">Loading attachments...</p>
+                  </div>
+
+                  <div class="evidence-grid" *ngIf="!isLoadingEvidence && selectedEvidenceAssets().length">
+                      <div class="evidence-item-card" *ngFor="let asset of selectedEvidenceAssets()">
+
+                          <div class="media-container" *ngIf="asset.mimeType.startsWith('image/')">
+                              <img [src]="getAssetUrl(asset._id)" [alt]="asset.fileName" class="evidence-preview-img" />
+                          </div>
+
+                          <div class="document-container" *ngIf="!asset.mimeType.startsWith('image/')">
+                              <ion-icon name="document-text-outline" class="doc-icon"></ion-icon>
+                              <span class="file-name-label">{{ asset.fileName }}</span>
+                          </div>
+
+                          <!-- File Footer Data -->
+                          <div class="asset-meta-footer">
+                              <p class="asset-desc" *ngIf="asset.description">{{ asset.description }}</p>
+                              <ion-button [href]="getAssetUrl(asset._id)" target="_blank" fill="clear" size="small" class="download-btn">
+                                  <ion-icon slot="start" name="open-outline"></ion-icon>
+                                  View Full File
+                              </ion-button>
+                          </div>
+
+                      </div>
+                  </div>
+
+                  <ion-card class="empty-card attachment-empty" *ngIf="!isLoadingEvidence && !selectedEvidenceAssets().length">
+                      <ion-card-content>
+                          <strong>No linked files found</strong>
+                          <p class="muted">This entry has evidence metadata, but no files are available to preview.</p>
+                      </ion-card-content>
+                  </ion-card>
+              </div>
+          </ion-card-content>
+      </ion-card>
   </main>
 </ion-content>

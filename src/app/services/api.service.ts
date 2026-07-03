@@ -55,13 +55,38 @@ export interface ReportQuery {
   limit?: number;
 }
 
+export interface CreateEvidenceUploadRequest {
+  studentId: string;
+  fileName: string;
+  mimeType: string;
+  description?: string;
+}
+
+export interface EvidenceAssetResponse {
+  _id: string;
+  studentId: string;
+  createdByAccountId: string;
+  objectKey: string;
+  fileName: string;
+  mimeType: string;
+  status: 'pending_upload' | 'uploaded' | 'rejected';
+  privacyStatus: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PresignedUploadPayload {
+  asset: EvidenceAssetResponse;
+}
+
 @Injectable({ providedIn: "root" })
 export class ApiService {
   private readonly storageKey = "mlehome.apiBaseUrl";
   private readonly defaultBaseUrl = "http://localhost:3000/v1";
   private baseUrl = this.readSavedBaseUrl();
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(readonly http: HttpClient) {}
 
   getApiBaseUrl(): string {
     return this.baseUrl;
@@ -119,7 +144,19 @@ export class ApiService {
     });
   }
 
-  createDiaryEntry(accessToken: string, payload: CreateDiaryEntryRequest) {
+  createDiaryEntry(accessToken: string, payload: {
+    studentId: string;
+    title: string;
+    subject: "maths" | "english" | "science" | "physics" | "chemistry" | "biology" | "computing" | "pe" | "art" | "humanities" | "life-skills" | "other";
+    customSubject: string | undefined;
+    durationMinutes: number;
+    occurredAt: string;
+    description: string | undefined;
+    tutorAccountId: string | undefined;
+    evidence: { evidenceId: string }[];
+    curriculumTags: { keyStage: string; subject: string; topic: string; confidence: number }[];
+    shareWithTutorIds: any[]
+  }) {
     return this.http.post<ApiEnvelope<DiaryEntry>>(`${this.baseUrl}/diary/entries`, payload, {
       headers: this.authHeaders(accessToken)
     });
@@ -328,5 +365,41 @@ export class ApiService {
   private readSavedBaseUrl(): string {
     const saved = localStorage.getItem(this.storageKey);
     return saved?.trim() || this.defaultBaseUrl;
+  }
+
+
+  createEvidenceUpload(accessToken: string, payload: CreateEvidenceUploadRequest) {
+    return this.http.post<ApiEnvelope<PresignedUploadPayload>>(
+        `${this.baseUrl}/evidence/uploads`,
+        payload,
+        { headers: this.authHeaders(accessToken) }
+    );
+  }
+
+  uploadEvidenceContent(accessToken: string, evidenceId: string, file: File) {
+    const headers = this.authHeaders(accessToken).set(
+      "Content-Type",
+      file.type || "application/octet-stream"
+    );
+    return this.http.put<ApiEnvelope<EvidenceAssetResponse>>(
+      `${this.baseUrl}/evidence/${evidenceId}/content?fileName=${encodeURIComponent(file.name)}`,
+      file,
+      { headers }
+    );
+  }
+
+  confirmEvidenceUpload(accessToken: string, evidenceId: string, sizeBytes: number) {
+    return this.http.post<ApiEnvelope<EvidenceAssetResponse>>(
+        `${this.baseUrl}/evidence/${evidenceId}/confirm`,
+        { sizeBytes },
+        { headers: this.authHeaders(accessToken) }
+    );
+  }
+
+  listEvidenceForStudent(accessToken: string, studentId: string) {
+    return this.http.get<ApiEnvelope<EvidenceAssetResponse[]>>(
+        `${this.baseUrl}/evidence/students/${studentId}`,
+        { headers: this.authHeaders(accessToken) }
+    );
   }
 }
